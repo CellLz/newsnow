@@ -1,0 +1,10 @@
+{
+  "name": "newsnow-esa",
+  "entry": "./dist/output/esa-entry.mjs",
+  "installCommand": "pnpm install --frozen-lockfile",
+  "buildCommand": "node scripts/esa-build.mjs",
+  "assets": {
+    "directory": "./dist/output/public",
+    "notFoundStrategy": "singlePageApplication"
+  }
+}

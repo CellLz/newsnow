@@ -1,10 +1,11 @@
 import process from "node:process"
 import { jwtVerify } from "jose"
+import { isEsaRuntime } from "../adapters/esa-cache"
 
 export default defineEventHandler(async (event) => {
   const url = getRequestURL(event)
   if (!url.pathname.startsWith("/api")) return
-  if (["JWT_SECRET", "G_CLIENT_ID", "G_CLIENT_SECRET"].find(k => !process.env[k])) {
+  if (isEsaRuntime() || ["JWT_SECRET", "G_CLIENT_ID", "G_CLIENT_SECRET"].find(k => !process.env[k])) {
     event.context.disabledLogin = true
     if (["/api/s", "/api/proxy", "/api/latest"].every(p => !url.pathname.startsWith(p)))
       throw createError({ statusCode: 506, message: "Server not configured, disable login" })

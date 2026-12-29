@@ -1,0 +1,25 @@
+name: ESA build check
+
+on:
+  push:
+    branches: [esa]
+  pull_request:
+    branches: [esa]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: node --experimental-strip-types --test test/esa-adapter.test.mjs
+      - run: node scripts/esa-build.mjs
+      - run: node --check dist/output/esa-entry.mjs

@@ -32,7 +32,14 @@ const nitroOption: Parameters<typeof viteNitro>[0] = {
   },
 }
 
-if (process.env.VERCEL) {
+if (process.env.NEWSNOW_ESA_BUILD === "1") {
+  // Reuse Nitro's worker build, but never include native SQLite or Cloudflare D1.
+  nitroOption.preset = "cloudflare-pages"
+  nitroOption.unenv = {
+    alias: { "safer-buffer": "node:buffer" },
+  }
+  nitroOption.database = undefined
+} else if (process.env.VERCEL) {
   nitroOption.preset = "vercel-edge"
   // You can use other online database, do it yourself. For more info: https://db0.unjs.io/connectors
   nitroOption.database = undefined

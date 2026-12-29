@@ -2,6 +2,7 @@ import process from "node:process"
 import type { NewsItem } from "@shared/types"
 import type { Database } from "db0"
 import type { CacheInfo, CacheRow } from "../types"
+import { createEsaCache, isEsaRuntime } from "../adapters/esa-cache"
 
 export class Cache {
   private db
@@ -72,6 +73,7 @@ export class Cache {
 }
 
 export async function getCacheTable() {
+  if (isEsaRuntime()) return createEsaCache()
   try {
     const db = useDatabase()
     // logger.info("db: ", db.getInstance())

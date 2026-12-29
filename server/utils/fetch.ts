@@ -1,4 +1,5 @@
 import { $fetch } from "ofetch"
+import { isEsaRuntime } from "../adapters/esa-cache"
 
 export const myFetch = $fetch.create({
   headers: {
@@ -6,4 +7,10 @@ export const myFetch = $fetch.create({
   },
   timeout: 10000,
   retry: 3,
+  onRequest({ options }) {
+    if (isEsaRuntime()) {
+      options.timeout = Math.min(options.timeout ?? 7500, 7500)
+      options.retry = 0
+    }
+  },
 })
