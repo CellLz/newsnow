@@ -21,5 +21,6 @@ jobs:
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
       - run: node --experimental-strip-types --test test/esa-adapter.test.mjs
+      - run: node --experimental-strip-types --test test/esa-fallback.test.mjs
       - run: node scripts/esa-build.mjs
       - run: node --check dist/output/esa-entry.mjs

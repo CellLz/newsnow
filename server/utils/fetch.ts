@@ -9,7 +9,7 @@ export const myFetch = $fetch.create({
   retry: 3,
   onRequest({ options }) {
     if (isEsaRuntime()) {
-      options.timeout = Math.min(options.timeout ?? 7500, 7500)
+      options.timeout = Math.min(options.timeout ?? 4000, 4000)
       options.retry = 0
     }
   },

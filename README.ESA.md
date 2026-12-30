@@ -36,6 +36,27 @@ not a live deployment. ESA currently documents limits including 4 outbound fetch
 subrequests and 10 seconds gateway wait time; some news sources may fail.
 KV failures are treated as cache misses and do not block live source requests.
 
+## Cloudflare fallback
+
+This ESA branch can use the owner's existing Cloudflare NewsNow deployment at
+`https://news.lxy0.com` as a secondary news provider. GitHub Trending, V2EX and
+Hacker News prefer Cloudflare; other sources use ESA first and automatically
+try Cloudflare for network errors, empty or invalid item lists and deadline
+failures. Successful items use the existing ESA KV cache; if both fail, stale
+KV data is returned when it exists. The frontend and Cloudflare deployment
+itself do not change.
+
+Both providers are subject to a short per-attempt deadline to stay within ESA's
+gateway wait time. A multi-request source can still hit ESA's subrequest limit.
+The fallback only detects explicit failure, unusable/empty results and timeouts,
+not every possible stale or incomplete result. The backup may return its own
+cached data. Check live ESA logs for `served by cloudflare` or `served by esa`
+and the failed-provider messages. The API's fresh fetch response also includes
+`info.provider`. The fixed backup origin is configured in
+`server/adapters/esa-fallback.ts`; the loop-prevention request header prevents
+an ESA fallback for requests already marked as a backup call. No reverse
+Cloudflare-to-ESA fallback is configured.
+
 ## Keep in sync
 
 Keep `main` unmodified and use GitHub's Sync fork first.
