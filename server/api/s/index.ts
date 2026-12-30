@@ -2,6 +2,8 @@ import type { SourceID, SourceResponse } from "@shared/types"
 import { getters } from "#/getters"
 import { getCacheTable } from "#/database/cache"
 import type { CacheInfo } from "#/types"
+import { isEsaRuntime } from "#/adapters/esa-cache"
+import { fetchWithFallback } from "#/adapters/esa-fallback"
 
 const info = {
   LICENCE: "MIT",
@@ -64,7 +66,9 @@ export default defineEventHandler(async (event): Promise<SourceResponse> => {
     }
 
     try {
-      const newData = (await getters[id]()).slice(0, 30)
+      const useFallback = isEsaRuntime() && getHeader(event, "x-newsnow-fallback") !== "1"
+      const fetched = useFallback ? await fetchWithFallback(id, getters[id]) : undefined
+      const newData = fetched?.items ?? (await getters[id]()).slice(0, 30)
       if (cacheTable && newData.length) {
         if (event.context.waitUntil) event.context.waitUntil(cacheTable.set(id, newData))
         else await cacheTable.set(id, newData)
@@ -75,7 +79,7 @@ export default defineEventHandler(async (event): Promise<SourceResponse> => {
         id,
         updatedTime: now,
         items: newData,
-        info,
+        info: fetched ? { ...info, provider: fetched.provider } : info,
       }
     } catch (e) {
       if (cache!) {
